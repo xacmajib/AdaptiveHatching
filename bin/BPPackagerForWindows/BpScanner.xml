@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BpScanner</name>
+    </assembly>
+    <members>
+        <member name="T:Materialise.BP.Discovery.BpDescriptor">
+            <summary>
+            Descriptor does not load any binary or text file from disk.
+            It is used to have a BP definition. It shows what components
+            BP consists of.
+            Most of them are simple json files.
+            MachineCommunicator is dynamic library, which is loaded in communication service.
+            MachineCommunicator must be a dot net core assembly. In future we may consider making
+            it an executable to isolate client's code from communication service.
+            Runner is executable, which is launched by processor service.
+            Runner can be implemented as native c++, or in python, etc..
+            </summary>
+        </member>
+        <member name="M:Materialise.BP.Discovery.Scanner.CreateDescriptor(System.String,System.String,Materialise.BuildProcessor.Horta.SemVersion,Microsoft.Extensions.Logging.ILogger)">
+            <summary>
+            Method can throw only because of insufficient permissions to directory.
+            If some model cannot be read then it has null file descriptor.
+            </summary>
+        </member>
+        <member name="M:Materialise.BP.Discovery.Scanner.TryFindFile(System.String,System.String,System.Text.RegularExpressions.Regex,Microsoft.Extensions.Logging.ILogger)">
+            <summary>
+            Tries to locate a model file. Method throws only because of insufficient permissions.
+            </summary>
+            <param name="directory">Directory to search for a file</param>
+            <param name="pattern">File pattern</param>
+            <param name="nameVersionRegEx">RegEx for directory name with BP name and version</param>
+            <param name="logger">Logger to write possible search warnings and errors</param>
+            <returns>File descriptor if found. Null otherwise.</returns>
+        </member>
+    </members>
+</doc>

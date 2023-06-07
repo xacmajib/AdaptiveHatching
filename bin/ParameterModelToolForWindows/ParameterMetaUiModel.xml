@@ -1,0 +1,437 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ParameterMetaUiModel</name>
+    </assembly>
+    <members>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.Ui">
+            <summary>
+            Logical UI layout of a parameter model.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.Ui.UiAssignmentLevels">
+            <summary>
+            If value is greater than zero then the Profile Assignment API will only give the specified number of profile levels.
+            This can be used to effectively limit the number of profile levels a user can choose in the Profile Assignment.
+            If value is equal to or lower than zero then there is no limit.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.Ui.Layout">
+            <summary>
+            UI layout of the parameter model for displaying in the Materialise Profile Editor.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.Ui.Profiles">
+            <summary>
+            UI layout for all profiles used in <see cref="P:Materialise.BP.ParameterMetaUiModel.Ui.Layout"/>.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UiProfile">
+            <summary>
+            Logical UI layout for a profile.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UiProfile.ParameterSetDefName">
+            <summary>
+            Name of a parameter set definition.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UiProfile.Elements">
+            <summary>
+            Tree of UI elements.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.InactiveVisibilityType">
+            <summary>
+            Inactive visibility types.
+            </summary>
+        </member>
+        <member name="F:Materialise.BP.ParameterMetaUiModel.InactiveVisibilityType.Disabled">
+            <summary>
+            A parameter is visible, but grayed-out and non-editable.
+            </summary>
+        </member>
+        <member name="F:Materialise.BP.ParameterMetaUiModel.InactiveVisibilityType.Hidden">
+            <summary>
+            A parameter is hidden.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UILayoutSettings">
+            <summary>
+            General settings for the UI model.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UILayoutSettings.DecimalPlaces">
+            <summary>
+            Number of digits after decimal separator for all numeric fields in UI.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIProfileEditorLayout">
+            <summary>
+            Logical UI layout of the parameter model for displaying in the Materialise Profile Editor.
+            </summary>
+        </member>
+        <member name="F:Materialise.BP.ParameterMetaUiModel.UIProfileEditorLayout.Settings">
+            <summary>
+            Global settings.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIProfileEditorLayout.Tabs">
+            <summary>
+            Tabs containing strategies.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIProfileLayout">
+            <summary>
+            Logical layout for a profile.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIProfileLayout.Label">
+            <summary>
+            Label for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIProfileLayout.ParameterSetDefName">
+            <summary>
+            Name of a parameter set definition containing parameters defining this profile.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIProfileLayout.Icon">
+            <summary>
+            Path which is relative to &lt;BP-directory&gt;/Images directory.
+            <para>It's recommended to use one of the commonly used image file format on the web
+            like GIF, JPEG, PNG, SVG and others. For best user experience usage of SVG is preferable.</para>
+            </summary>
+            <example>MachineTab/ProfileIconMachine.svg</example>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIStrategyLayout">
+            <summary>
+            Logical layout for a strategy.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIStrategyLayout.ParameterSetDefName">
+            <summary>
+            Name of a parameter set definition containing parameters defining this strategy.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UITab">
+            <summary>
+            Tab is a logical container for a strategy and its profiles.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITab.Label">
+            <summary>
+            Label for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITab.Strategy">
+            <summary>
+            Logical layout for a strategy.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITab.Profiles">
+            <summary>
+            Logical layouts for all profiles used in this strategy.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.ParameterUIModelDescriptorDto">
+            <summary>
+            Contains basic information about the parameter UI model.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUIModelDescriptorDto.Id">
+            <inheritdoc/>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUIModelDescriptorDto.Name">
+            <inheritdoc/>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUIModelDescriptorDto.Version">
+            <summary>
+            <see href="https://semver.org/">Semantic version</see> of the UI model.
+            </summary>
+            <example>1.1.0</example>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUIModelDescriptorDto.SchemaVersion">
+            <summary>
+            <see href="https://semver.org/">Semantic version</see> of the JSON schema.
+            </summary>
+            <example>0.14.0</example>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.ParameterUiModel">
+            <summary>
+            Logical UI layout for a parameter model.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUiModel.CurrentSchemaVersion">
+            <summary>
+            Returns schema version that reflects serialized <see cref="T:Materialise.BP.ParameterMetaUiModel.ParameterUiModel"/> and its components.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ParameterUiModel.UiMapping">
+            <summary>
+            Logical UI layout of a parameter model.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.SelectionItem">
+            <summary>
+            Represents selection item.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.SelectionItem.Id">
+            <summary>
+            Unique identifier. This value should be saved.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.SelectionItem.DisplayValue">
+            <summary>
+            Display value. This value should be displayed to users.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UICheckBoxParameterDef">
+            <summary>
+            Check-box for the Boolean parameters.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIColumnDef">
+            <summary>
+            Describes column of complex table.
+            It can be any simple type or single profile.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.Id">
+            <summary>
+            Identifier unique within the containing table.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.Label">
+            <summary>
+            Name of this column for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.Unit">
+            <summary>
+            Unit of measurement for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.Description">
+            <summary>
+            Description of this column for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.DescriptionImages">
+            <summary>
+            Paths which are relative to &lt;BP-directory&gt;/Images directory.
+            <para>The images can be stored using different file formats.</para>
+            <para>It's recommended to use one of the commonly used image file format on the web
+            like GIF, JPEG, PNG, SVG and others. For best user experience usage of SVG is preferable.</para>
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.IsReadOnly">
+            <summary>
+            If <see langword="true"/>, cell values of the column can not be changed in PE (it's still possible via API).
+            </summary>
+            <remarks>
+            This property does not restrict adding/removing of rows (see <see cref="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.IsRowsCountFixed"/>).
+            </remarks>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIColumnDef.UsePreviousRowAsDefault">
+            <summary>
+            If <see langword="true"/>, the value of the previous row will be used in the next row.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.StringUIColumnDef">
+            <summary>
+            A text column.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.Int32UIColumnDef">
+            <summary>
+            An integer column.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.DoubleUIColumnDef">
+            <summary>
+            A numeric column.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.CheckBoxUIColumnDef">
+            <summary>
+            A check-box column.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.ComboBoxUIColumnDef">
+            <summary>
+            A combo-box column.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.ComboBoxUIColumnDef.SelectionItems">
+            <summary>
+            Selection items to specify display values for identifiers.
+            It can be <see langword="null"/>, in this case, identifiers will be used as display values.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.ProfileComboBoxUIColumnDef">
+            <summary>
+            A combo-box for a profile selection.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIComboBoxParameterDef">
+            <summary>
+            Combo-box for the enumeration parameters.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIComboBoxParameterDef.SelectionItems">
+            <summary>
+            Selection items to specify display values for identifiers.
+            If value is <see langword="null"/>, then items from the corresponding parameter will be used.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIDoubleParameterDef">
+            <summary>
+            Input field for the numeric parameters.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIDoubleParameterDef.Unit">
+            <summary>
+            Unit of measurement for displaying in UI.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIElementDef">
+            <summary>
+            A UI element.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIElementDef.Label">
+            <summary>
+            Label for displaying in UI.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIGroupDef">
+            <summary>
+            Can contain UI parameter definitions and/or nested group definitions.
+            The 1st groups in the profile will have horizontal rules in the bottom except the last one.
+            The 2nd nested level groups and more will have additional indentation.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIGroupDef.Elements">
+            <summary>
+            Child elements.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIInt32ParameterDef">
+            <summary>
+            Input field for the integer parameters.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIInt32ParameterDef.Unit">
+            <summary>
+            Unit of measurement for displaying in UI.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIMultilineParameterDef">
+            <summary>
+            A multi-line text input field for a string parameter.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIMultilineParameterDef.NumberOfRows">
+            <summary>
+            Reflects how many rows will be visualized.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIParameterDef">
+            <summary>
+            Representation of a parameter in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIParameterDef.Id">
+            <summary>
+            Identifier of a parameter from the parameter model.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIParameterDef.Description">
+            <summary>
+            Description of this parameter for displaying in UI.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIParameterDef.DescriptionImages">
+            <summary>
+            Paths which are relative to &lt;BP-directory&gt;/Images directory.
+            <para>The images can be stored using different file formats.</para>
+            <para>It's recommended to use one of the commonly used image file format on the web
+            like GIF, JPEG, PNG, SVG and others. For best user experience usage of SVG is preferable.</para>
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIParameterDef.InactiveVisibilityTypes">
+            <summary>
+            Inactive visibility types of a dependent parameter per trigger parameter identifier.
+            This property is used with an active parameter rule in the parameter model together.
+            By default, inactive  parameters are hidden.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIProfileComboBoxParameterDef">
+            <summary>
+            Combo-box with the list of profiles created from the referenced parameter set.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIRadioButtonParameterDef">
+            <summary>
+            Group of radio buttons for the enumeration parameters.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UIRadioButtonParameterDef.SelectionItems">
+            <summary>
+            Selection items to specify display values for identifiers.
+            If value is <see langword="null"/>, then items from the corresponding parameter will be used.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UITableParameterDef">
+            <summary>
+            Complex table UI description.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.IsRowsCountFixed">
+            <summary>
+            If value is <see langword="true"/>, UI won't allow adding/removing rows.
+            Value of this property is ignored if the corresponding table in the parameter model is read-only.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.RowsExtensionLabel">
+            <summary>
+            Label of the add button.
+            Value of this property is ignored if <see cref="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.IsRowsCountFixed"/> is <see langword="false"/>.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.Columns">
+            <summary>
+            Columns UI descriptions.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.HasOrder">
+            <summary>
+            If <see langword="true"/>, the table will have an extra column displaying row numbers.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.OrderLabel">
+            <summary>
+            Label of the column displaying row numbers.
+            Value of this property is ignored if <see cref="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.HasOrder"/> is <see langword="false"/>.
+            </summary>
+        </member>
+        <member name="P:Materialise.BP.ParameterMetaUiModel.UITableParameterDef.HasDraggableRows">
+            <summary>
+            If value is <see langword="true"/>, the table will allow user to reorder columns by dragging them.
+            Value of this property is ignored if the corresponding table in the parameter model is read-only.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UITextParameterDef">
+            <summary>
+            A single-line text input field for a string parameter.
+            </summary>
+        </member>
+        <member name="T:Materialise.BP.ParameterMetaUiModel.UIToggleParameterDef">
+            <summary>
+            Toggle-like button for the Boolean parameters.
+            </summary>
+        </member>
+    </members>
+</doc>

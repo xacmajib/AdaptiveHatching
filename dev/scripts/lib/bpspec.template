@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest xmlns="http://schemas.materialise.com/BuildProcessor/2023/04/bpspec.xsd">
+  <Metadata>
+    <Name>{{name}}</Name>
+    <Version>{{version}}</Version>{{#binaries}}
+    <Binaries Platform="{{platform}}" Directory="{{dir}}" />{{/binaries}}{{#documentations}}
+    <Documentations Url="{{doc_url}}" DisplayName="{{doc_name}}"/>{{/documentations}}
+  </Metadata>
+  <Content>{{#files}}
+    <Files Source="{{dir}}" Target="{{dir}}" />{{/files}}{{#files_doc}}
+    <Files Source="doc" Target="doc" />{{/files_doc}}
+  </Content>
+</PackageManifest>

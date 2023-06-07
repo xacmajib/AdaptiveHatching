@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>BPPackage.DigitalSignatures</name>
+    </assembly>
+    <members>
+        <member name="P:Materialise.BuildProcessor.Packaging.DigitalSignatures.BPPackageSignatureVerificationStatus.IsSigned">
+            <summary>
+            Is <see langword="true"/>, if the BP package is signed by Materialise.
+            </summary>
+        </member>
+        <member name="P:Materialise.BuildProcessor.Packaging.DigitalSignatures.BPPackageSignatureVerificationStatus.NotSignedReason">
+            <summary>
+            Contains an explanation, if <see cref="P:Materialise.BuildProcessor.Packaging.DigitalSignatures.BPPackageSignatureVerificationStatus.IsSigned"/> is <see langword="false"/>. 
+            </summary>
+        </member>
+        <member name="P:Materialise.BuildProcessor.Packaging.DigitalSignatures.BPPackageSignatureVerificationStatus.Diagnostics">
+            <summary>
+            Detailed report about found signatures.
+            </summary>
+        </member>
+    </members>
+</doc>

@@ -1,0 +1,151 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<xs:schema xmlns="http://schemas.materialise.com/BuildProcessor/2023/04/bpspec.xsd"
+           xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://schemas.materialise.com/BuildProcessor/2023/04/bpspec.xsd"
+           elementFormDefault="qualified">
+
+  <xs:element name="PackageManifest">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="Metadata" maxOccurs="1" minOccurs="1">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Name" maxOccurs="1" minOccurs="1" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>The name of a Build Processor.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Version" maxOccurs="1" minOccurs="1" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>The semantic version of a Build Processor, in a format like `1.2.3`.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="PackagerVersion" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>Will be filled automatically. The version of BPPackager that was used to create this bppack.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Description" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>A long description of the package.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="License" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>A reference to the license file that the package is under.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Icon" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>A reference to the file for the image to use as the icon for the package.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="ReleaseNotes" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>A description of the changes made in each release of the package.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Tags" maxOccurs="1" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>A space-delimited list of tags and keywords that describe the package. This information is used to help make sure users can find the package using searches.</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Contacts" maxOccurs="unbounded" minOccurs="0" type="xs:string">
+                <xs:annotation>
+                  <xs:documentation>Contacts (organization, address, email, phone).</xs:documentation>
+                </xs:annotation>
+              </xs:element>
+              <xs:element name="Binaries" maxOccurs="unbounded" minOccurs="1">
+                <xs:annotation>
+                  <xs:documentation>Describes binary directory inside package for the given platform.</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="Platform" use="required" type="xs:string">
+                    <xs:annotation>
+                      <xs:documentation>Platform (windows, linux).</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="Directory" use="required" type="xs:string">
+                    <xs:annotation>
+                      <xs:documentation>The relative path of the directory inside package, where Build Processor binaries are located.</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="DocumentationGroup" maxOccurs="unbounded" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>List here different translations of the same file.</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="Documentations" type="DocumentationType" maxOccurs="unbounded" minOccurs="2"/>
+                  </xs:sequence>
+                  <xs:attribute name="DoNotUse" use="optional">
+                    <xs:annotation>
+                      <xs:documentation>Added to avoid future 'compiling jscript/csharp' error. Should not be filled.</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="Documentations" type="DocumentationType" maxOccurs="unbounded" minOccurs="0"/>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+        <xs:element name="Content" maxOccurs="1" minOccurs="0">
+          <xs:annotation>
+            <xs:documentation>Explicitly specifies the set of files to include in the package. Required to compile package.</xs:documentation>
+          </xs:annotation>
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Files" maxOccurs="unbounded" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>Specifies the source and destination of file(s) to include in the package.</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:attribute name="Source" use="required" type="xs:string">
+                    <xs:annotation>
+                      <xs:documentation>The location of the file or directory to include. The path is relative to the BpSpec file unless an absolute path is specified.</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                  <xs:attribute name="Target" use="optional" type="xs:string">
+                    <xs:annotation>
+                      <xs:documentation>This is a relative path to the file or directory within the package, where the source files will be placed. File(s) are placed in the root of a package if Target is not specified.</xs:documentation>
+                    </xs:annotation>
+                  </xs:attribute>
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+
+  <xs:complexType name="DocumentationType">
+    <xs:annotation>
+      <xs:documentation>Describes documentation file with it's specifics.</xs:documentation>
+    </xs:annotation>
+    <xs:attribute name="Url" use="required" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>File Url (relative inside package, http path or absolute path to shared location).</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="Language" use="optional" type="xs:language">
+      <xs:annotation>
+        <xs:documentation>Language of documentation file. Use https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes to find applicable values. Unspecified value will mean default culture.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="ContentHint" use="optional" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>A case sensitive string describing type of documentation file. Generic by default. Use Manual if it's a Magics related manual. Unspecified value will mean generic type.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+    <xs:attribute name="DisplayName" use="optional" type="xs:string">
+      <xs:annotation>
+        <xs:documentation>Name to be shown in UI to access specified documentation file. File name will be used if not specified.</xs:documentation>
+      </xs:annotation>
+    </xs:attribute>
+  </xs:complexType>
+
+</xs:schema>
