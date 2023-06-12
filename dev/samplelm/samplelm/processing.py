@@ -58,34 +58,17 @@ class RegionManager:
         
         #add contours which belong to same region together
 
-        self.region_areas =  self.get_contour_based_on_areas(ref_cs, slice_index)
-        self.num_regions = self.get_num_regions(ref_cs, slice_index)
+        self.region_areas, self.expanded_cs =  self.get_contour_based_on_areas(ref_cs)
         self.region_indices = np.arange(self.num_regions, dtype=np.int32)
-        self.expanded_cs = self.expand_cs(cs, rd.outer_contours)
         self.region_orders = compute_region_orders_cs(self.expanded_cs, pctx.gasflow_angle)
-        
 
-    def get_num_regions(self,cs : bpmodel.ContourStack, slice_index) -> int:
-        ref_num_regions = 0
-        diags = Contour.diagnostics(cs.points, cs.contours)
-
-        
-        for index, area in enumerate(diags.areas):
-            if area >0.0:
-                ref_num_regions +=1
-        return len(cs.contours)
     
-    def get_contour_based_on_areas(self,cs : bpmodel.ContourStack, slice_index) -> np.ndarray: 
+    def get_contour_based_on_areas(self,cs : bpmodel.ContourStack) -> tuple(np.ndarray,bpmodel.ContourStack) : 
         diags = Contour.diagnostics(cs.points, cs.contours)
         groups = np.full(len(cs.contours), -1, dtype = np.int32)
         region_areas = []
         all_potential_regions = []
         r_index = 0
-
-        if (slice_index == 50 and True): 
-            scene = render.Scene()    
-            _ = render.add_contours(scene, cs.points, cs.contours, cs.slices, cs.heights, color=(0.5, 0.0, 0.8), arrow_head_size=3)
-            render.to_window(scene)
         
     #get all outer loops which will be new regions
         for index, area in enumerate(diags.areas):
@@ -111,9 +94,17 @@ class RegionManager:
                     if found:
                         break
         
-        #self.region_areas = np.array(region_areas)
-        #self.num_regions = len(self.region_areas)
-        return np.array(region_areas)
+        self.num_regions = len(region_areas)
+        expand = bpslicing.expand_stack(cs, groups)
+        excs = expand.contour_stack
+        slices = np.zeros((self.num_regions, 2), dtype=np.uint64)
+        heights = np.full(self.num_regions, cs.heights[0], dtype=np.float64)
+
+        for expand_index, region_index in enumerate(expand.groups):
+            slices[region_index] = excs.slices[expand_index]
+
+        return np.array(region_areas),bpmodel.ContourStack(excs.points, excs.contours, excs.attributes, slices, heights, excs.name, excs.reference)
+    
     
     def expand_cs(self, cs: bpmodel.ContourStack, contour_regions: np.ndarray) -> bpmodel.ContourStack:
         assert len(cs.heights) == 1
@@ -134,6 +125,10 @@ class RegionManager:
 
         rd = bpslicing.enclosing_outer_contours(cs, self.ref_cs, tolerance=RD_TOLERANCE)
         return self.expand_cs(cs, rd.outer_contours)
+
+    def split_cs_based_on_areas(self, cs:bpmodel.ContourStack) -> bpmodel.ContourStack:
+        #rd = bpslicing.enclosing_outer_contours(cs, self.expanded_cs, tolerance=RD_TOLERANCE)
+        return self.expanded_cs
 
     def collapse_vs(self, vs: bpmodel.VectorStack) -> bpmodel.VectorStack:
         # Slice processing always deals with a single slice
@@ -412,7 +407,7 @@ def process_slice_part_skin(
     strategy = pctx.part_strategy(part_info.entity)
 
     # Expand regions into their own slice stack
-    skin_stack = rm.split_cs(skin)
+    skin_stack = rm.split_cs_based_on_areas(skin)
 
     # Select parameters and metadata
     if filling_entity is p.LmFillingEntity.DOWNSKIN:
