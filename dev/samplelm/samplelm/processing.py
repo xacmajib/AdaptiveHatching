@@ -1,8 +1,9 @@
 from __future__ import annotations
 import logging, math, numpy as np, os, typing
-from bpsdkbase12 import toolpath
+from bpsdkbase12 import toolpath, contour as Contour, render, array
 from bpsdk12 import bpfilling, bpmodel, bpslicing
 from . import exporting, logger, fbio, filling, parameters as p, taskerror, types
+from collections import defaultdict
 
 
 RD_TOLERANCE = 0.01
@@ -18,6 +19,8 @@ class RegionManager:
     region_indices: np.ndarray
     # Region orders
     region_orders: np.ndarray
+    # Region areas
+    region_areas: np.ndarray
 
     def __init__(self, slice_index: int, part_info: types.PartInstanceInfo, cs: bpmodel.ContourStack, pctx: types.ProcessingContext):
         inflate_value = pctx.job.platform.regionDetection_inflate
@@ -52,13 +55,66 @@ class RegionManager:
         # - Instead, as every outer contour of ref_cs in theory can become a region, we could use that
         #   number as a maximum. So, we count the number of (outer) contours in ref_cs and use that
         #   as a value for num_regions.
+        
+        #add contours which belong to same region together
 
-        self.num_regions = len(ref_cs.contours)
+        self.region_areas =  self.get_contour_based_on_areas(ref_cs, slice_index)
+        self.num_regions = self.get_num_regions(ref_cs, slice_index)
         self.region_indices = np.arange(self.num_regions, dtype=np.int32)
-
         self.expanded_cs = self.expand_cs(cs, rd.outer_contours)
         self.region_orders = compute_region_orders_cs(self.expanded_cs, pctx.gasflow_angle)
+        
 
+    def get_num_regions(self,cs : bpmodel.ContourStack, slice_index) -> int:
+        ref_num_regions = 0
+        diags = Contour.diagnostics(cs.points, cs.contours)
+
+        
+        for index, area in enumerate(diags.areas):
+            if area >0.0:
+                ref_num_regions +=1
+        return len(cs.contours)
+    
+    def get_contour_based_on_areas(self,cs : bpmodel.ContourStack, slice_index) -> np.ndarray: 
+        diags = Contour.diagnostics(cs.points, cs.contours)
+        groups = np.full(len(cs.contours), -1, dtype = np.int32)
+        region_areas = []
+        all_potential_regions = []
+        r_index = 0
+
+        if (slice_index == 50 and True): 
+            scene = render.Scene()    
+            _ = render.add_contours(scene, cs.points, cs.contours, cs.slices, cs.heights, color=(0.5, 0.0, 0.8), arrow_head_size=3)
+            render.to_window(scene)
+        
+    #get all outer loops which will be new regions
+        for index, area in enumerate(diags.areas):
+            if area > 0.0:
+                all_potential_regions.append(Region(diags.bounds[index][0], diags.bounds[index][2],diags.bounds[index][1], diags.bounds[index][3], diags.areas[index], index, r_index))
+                groups[index] = r_index
+                region_areas.append(area)
+                r_index += 1
+                
+        all_potential_regions = sorted(all_potential_regions, key=lambda x:x.area )
+        
+    #get inner loops which will be tested against smallest outer loops first
+        for index, area in enumerate(diags.areas):
+            if area <0.0:
+                found = False
+                for reg in all_potential_regions:
+                    if (reg.area >0):
+                        if (diags.bounds[index][0] >=reg.x1 and diags.bounds[index][2] <=reg.x2 and diags.bounds[index][1] >=reg.y1 and diags.bounds[index][3] <=reg.y2):
+                            all_potential_regions.append(Region(diags.bounds[index][0], diags.bounds[index][2],diags.bounds[index][1], diags.bounds[index][3], diags.areas[index],index, reg.region_num ))
+                            groups[index] = reg.region_num
+                            region_areas[reg.region_num] += area
+                            found = True
+                    if found:
+                        break
+        
+        #self.region_areas = np.array(region_areas)
+        #self.num_regions = len(self.region_areas)
+        return np.array(region_areas)
+    
     def expand_cs(self, cs: bpmodel.ContourStack, contour_regions: np.ndarray) -> bpmodel.ContourStack:
         assert len(cs.heights) == 1
         assert len(cs.contours) == len(contour_regions)
@@ -85,9 +141,29 @@ class RegionManager:
         return bpfilling.collapse_stack(vs, [0] * len(vs.slices)).vector_stack
 
 
+
+class Region:
+    x1 : float
+    x2: float
+    y1: float
+    y2: float
+    area : float
+    region_num: int
+    contour_index : int
+
+    def __init__(self, x_1, x_2, y_1, y_2, area_r, c_index, group_no):
+        self.x1 = x_1
+        self.x2 = x_2
+        self.y1 = y_1
+        self.y2 = y_2
+        self.area = area_r
+        self.contour_index = c_index
+        self.region_num = group_no
+
 # Compute region orders on a vector stack
 # This should be called on the expanded stack where each slice represents a region
 # Returns a region order per slice (aka per region)
+
 def compute_region_orders_vs(stack: bpmodel.VectorStack, gasflow_angle: float) -> np.ndarray:
     region_orders = np.empty(len(stack.slices), dtype=np.float64)
     for region_index, slice in enumerate(stack.slices):
@@ -529,6 +605,8 @@ def process_slice(slice_index: int, height: float, slices: typing.List[types.Sli
     log = logging.getLogger()
     log.debug(f"##[startsection] Slice {slice_index} / {pctx.slice_count}")
 
+    if(slice_index == 50):
+        print("stop here")
     # Process all slices
     all_vs: typing.List[bpmodel.VectorStack] = []
     for part in slices:
