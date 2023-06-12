@@ -3,7 +3,7 @@ import logging, math, numpy as np, os, typing
 from bpsdkbase12 import toolpath
 from bpsdk12 import bpfilling, bpmodel, bpslicing
 from . import exporting, logger, fbio, filling, parameters as p, taskerror, types
-
+from . import density_manager
 
 RD_TOLERANCE = 0.01
 
@@ -162,6 +162,7 @@ def set_metadata(
     vector_type: p.LmVectorTypeOrderType,
     region_indices: np.ndarray,
     region_orders: np.ndarray,
+    density_manager: density_manager.DensityManager,
     pctx: types.ProcessingContext,
 ) -> bpmodel.VectorStack:
 
@@ -185,9 +186,20 @@ def set_metadata(
     vector_type_order = pctx.vector_type_lookup[vector_type]
     vs = vs.set_metadata_item('vector_type_order', [vector_type_order] * num_regions)
 
-    vs = vs.set_metadata_item('scan_speed', [scanning.scan_speed] * num_regions)
-    vs = vs.set_metadata_item('scan_diameter', [scanning.scan_diameter] * num_regions)
-    vs = vs.set_metadata_item('scan_power', [scanning.scan_power] * num_regions)
+    # density_manager.get_scan_speed_value(region_id)
+    # density_manager.get_scan_diameter_value(region_id)
+    # density_manager.get_scan_power_value(region_id)
+    new_scan_speed = [scanning.scan_speed] * num_regions
+    new_scan_power = [scanning.scan_power] * num_regions
+    new_scan_diameter = [scanning.scan_diameter] * num_regions
+    # for i in range(len(region_areas)):
+    #     new_scan_speed[i] = region_areas[i] * 0.1 * scanning.scan_speed
+    #     new_scan_power[i] = region_areas[i] * 0.2 * scanning.scan_power
+    #     new_scan_diameter[i] = region_areas[i] * 0.3 * scanning.scan_diameter
+
+    vs = vs.set_metadata_item('scan_speed', new_scan_speed)
+    vs = vs.set_metadata_item('scan_diameter', new_scan_power)
+    vs = vs.set_metadata_item('scan_power', new_scan_diameter)
 
     return vs.set_attributes(attributes)
 
@@ -360,7 +372,8 @@ def process_slice_part_skin(
         return
 
     p_scanning = strategy.scanning_map()[scanning_entity]
-
+    areas=np.empty(len(rm.region_indices))
+    areas.fill(1)
     # Assign metadata
     vs = set_metadata(vs,
         flags=flags,
@@ -369,6 +382,7 @@ def process_slice_part_skin(
         vector_type=vector_type,
         region_indices=rm.region_indices,
         region_orders=rm.region_orders,
+        density_manager=density_manager.DensityManager(),
         pctx=pctx)
     vs = rm.collapse_vs(vs)
     assert len(vs.slices) == 1
@@ -415,6 +429,8 @@ def process_slice_nss(
     region_index = len(slice_nss.part_contours.contours) if slice_nss.part_contours else 0
     region_orders = compute_region_orders_vs(vs, pctx.gasflow_angle)
 
+    areas=np.empty(len(region_orders))
+    areas.fill(1)
     # Assign metadata
     vs = set_metadata(vs,
         flags=types.FLAG_SUPPORT | types.FLAG_HATCH | types.FLAG_NON_SOLID,
@@ -423,6 +439,7 @@ def process_slice_nss(
         vector_type=p.LmVectorTypeOrderType.NON_SOLID_SUPPORT,
         region_indices=np.array([region_index], dtype=np.int32),
         region_orders=region_orders,
+        density_manager=density_manager.DensityManager(),
         pctx=pctx)
 
     output.append(vs)
@@ -449,6 +466,8 @@ def process_slice_ss(
     if len(border_contours.contours) > 0:
         border_vectors = bpfilling.contour_stack_to_vector_stack(border_contours).vector_stack
 
+        areas=np.empty(len(region_orders), dtype=float)
+        areas.fill(100.0)
         if len(border_vectors.blocks) > 0:
             # Assign metadata
             border_vectors = set_metadata(border_vectors,
@@ -458,6 +477,7 @@ def process_slice_ss(
                 vector_type=p.LmVectorTypeOrderType.SOLID_SUPPORT_BORDER,
                 region_indices=np.array([region_index], dtype=np.int32),
                 region_orders=region_orders,
+                density_manager=density_manager.DensityManager(),
                 pctx=pctx)
 
             output.append(border_vectors)
@@ -477,6 +497,8 @@ def process_slice_ss(
         vectors = filling.fill(border_contours, slice_index, pctx, p_filling)
 
         if len(vectors.blocks) > 0:
+            areas=np.empty(len(region_orders))
+            areas.fill(100)
             # Assign metadata
             vectors = set_metadata(vectors,
                 flags=types.FLAG_SUPPORT | types.FLAG_HATCH,
@@ -485,6 +507,7 @@ def process_slice_ss(
                 vector_type=p.LmVectorTypeOrderType.SOLID_SUPPORT_HATCHING,
                 region_indices=np.array([region_index], dtype=np.int32),
                 region_orders=region_orders,
+                density_manager=density_manager.DensityManager(),
                 pctx=pctx)
 
             output.append(vectors)
