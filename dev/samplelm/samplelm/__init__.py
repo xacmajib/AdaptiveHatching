@@ -2,7 +2,9 @@ from __future__ import annotations
 import logging, os, sys, time, typing
 from bpparameter import machine_model
 from . import usererror as e, exporting, input, logger, models, parameters as p, pipeline, processor, slicing, types
-
+from bpsdkbase12 import contour
+from bpsdk12 import bpmodel
+from . import density_manager
 
 class Config(typing.NamedTuple):
     input_file: str
@@ -81,8 +83,22 @@ def _process(config: Config):
         config.output_dir, pis, scan_heights, pctx.job,
         pctx.fb_output_dir, config.machine_spec)
 
-    # Prepare slice processing context
+
+
+    # Prepare diagnostic processing (for max area calulcation)
+    # ONLY FOR DEMO! its not effeciant way for getting max area from the contours (ideally we need islands)
+    areas_per_part = {}
+    stacks = slicing.process(sliceables, pctx)
+    for index, slice_stack in enumerate(stacks):
+        if type(slice_stack.stack) is bpmodel.ContourStack:
+            res = contour.diagnostics(slice_stack.stack.points, slice_stack.stack.contours)
+            part_info_area = sliceables[index].build_instance.part_info._replace(max_area = max(res.areas))
+            bi = sliceables[index].build_instance._replace(part_info=part_info_area)
+            sliceables[index] = types.Sliceable(bi, sliceables[index].slice_heights, sliceables[index].scan_heights)
+
     with processor.SliceProcessor(pctx) as slice_processor:
+    # Prepare slice processing context
+    #with processor.SliceProcessor(pctx) as slice_processor:
 
         # Process each zchunk
         for zchunk in slicing.zchunks(sliceables, pctx):

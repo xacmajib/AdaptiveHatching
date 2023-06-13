@@ -202,14 +202,14 @@ class LmFilling(typing.NamedTuple):
     fill_offset: float = 0.05
 
     # Single (hatch) fill
-    hatchFill_hatchDistance: float = 0.05
+    hatchFill_hatchDistance: float = 1.0
     hatchFill_sorting: LmNoPatternHatchSorting = LmNoPatternHatchSorting.ZIG_ZAG
     hatchFill_angle: float = 0.0
     hatchFill_incrementAngle: float = 67.0
     hatchFill_shift_enabled: bool = True
 
     # Cross fill
-    crossFill_hatchDistance: float = 0.05
+    crossFill_hatchDistance: float = 0.1
     crossFill_sorting: LmNoPatternHatchSorting = LmNoPatternHatchSorting.ZIG_ZAG
     crossFill_angle: float = 0.0
     crossFill_incrementAngle: float = 67.0
@@ -275,6 +275,7 @@ class LmScanningRecord(typing.NamedTuple):
             self.scan_power)
 
 class LmPartStrategy(typing.NamedTuple):
+    adaptive_hatching_enabled: bool = True
     # Zoning
     border_enabled: bool = True
     border_offset: float = 0.05 # Beam compensation

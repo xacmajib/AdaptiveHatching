@@ -39,6 +39,7 @@ class PartInstanceInfo(typing.NamedTuple):
     unique_part_index: int # UniquePart index
     unique_part_guid: str # UniquePart guid
     transform: np.ndarray
+    max_area: float = 0
 
 
 class PartType(str, enum.Enum):
@@ -110,7 +111,6 @@ class SlicePart(typing.NamedTuple):
     inskin: bpmodel.ContourStack
     downskin: bpmodel.ContourStack
     upskin: bpmodel.ContourStack
-
     @property
     def nbytes(self) -> int:
         return _contour_stack_nbytes(self.part_contours) + _contour_stack_nbytes(self.inskin) + _contour_stack_nbytes(self.downskin) + _contour_stack_nbytes(self.upskin)

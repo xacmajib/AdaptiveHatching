@@ -1,7 +1,7 @@
 from __future__ import annotations
 import enum, numpy as np
-from bpparameter import machine_model, model, pipeline_model
 from bpsdk12 import bpmodel
+from bpsdkbase12 import contour
 
 class DensityMode(int, enum.Enum):
     value: str
@@ -12,69 +12,56 @@ class DeviationType: # allowed range [0.0-1.0]
     limit_percent : float = 0.0
     step_percent : float = 0.0
 
-    def __init__(self, limit : float = 0.0, step: float = 0.0):
-        self.limit_percent = limit
-        self.step_percent = step
+    def __init__(self, limit : float = 0, step: float = 0):
+        self.limit_deviation_percent = limit
+        self.allowed_deviation_percent = step
 
 class DensityManager:
-    _island_stacks_with_areas: list[tuple[bpmodel.ContourStack, float]] # [stack, area]
-    _mode: DensityMode
-    _density_hatch_deviation: DeviationType
-    _density_scan_speed_deviation: DeviationType
-    _density_scan_power_deviation: DeviationType
-    _density_scan_diameter_deviation: DeviationType
-
-    _min_area: float = 0.0
+    _mode: DensityMode = DensityMode.DECRISING
+    _density_hatch_deviation: DeviationType = DeviationType()
+    _density_scan_speed_deviation: DeviationType = DeviationType()
+    _density_scan_power_deviation: DeviationType = DeviationType()
+    _density_scan_diameter_deviation: DeviationType = DeviationType()
     _max_area: float = 0.0
 
-    def __init__(self, island_stacks: list[bpmodel.ContourStack] = [],
-                 islands_areas: np.ndarray = np.empty([]),
-               #  mode: DensityMode,
+    def __init__(self, max_area: float,
+                 island_stack : bpmodel.ContourStack = None,
                  density_hatch_deviation: DeviationType = DeviationType(),
                  density_scan_speed_deviation: DeviationType = DeviationType(),
                  density_scan_power_deviation: DeviationType = DeviationType(),
                  density_scan_diameter_deviation: DeviationType = DeviationType()):
-        #self._mode = mode
+        self._max_area = max_area
+        self._island_stack = island_stack
         self._density_hatch_deviation = density_hatch_deviation
         self._density_scan_speed_deviation = density_scan_speed_deviation
         self._density_scan_power_deviation = density_scan_power_deviation
         self._density_scan_diameter_deviation = density_scan_diameter_deviation
-        self._island_stacks_with_areas = []
-        assert (len(island_stacks) == len(island_stacks))
-        if (len(island_stacks) > 0):
-            self._island_stacks_with_areas = [(obj, area) for obj, area in zip(island_stacks, islands_areas)]
-            self._island_stacks_with_areas = sorted(self._island_stacks_with_areas, key=lambda stack: stack[1] )
-            self._min_area = self._island_stacks_with_areas[0][1]
-            self._max_area = self._island_stacks_with_areas[len(self._island_stacks_with_areas)-1][1]
-
-    def get_island_stacks(self) -> list[tuple[bpmodel.ContourStack, float]] :
-        return self._island_stacks_with_areas
     
-    def get_hatch_density(self, index_island: int) -> float:
-        return self.get_density_dynamic(self._density_hatch_deviation, index_island)
+    def get_hatch_density(self) -> float:
+        return self.get_density_dynamic(self._density_hatch_deviation, self._island_stack)
           
-    def get_scan_density_diameter(self, index_island: int) -> float:
-        return self.get_density_dynamic(self._density_scan_diameter_deviation, index_island)
+    def get_scan_density_diameter(self) -> float:
+        return self.get_density_dynamic(self._density_scan_diameter_deviation, self._island_stack)
             
-    def get_scan_density_speed(self, index_island: int) -> float:
-        return self.get_density_dynamic(self._density_scan_speed_deviation, index_island)
+    def get_scan_density_speed(self) -> float:
+        return self.get_density_dynamic(self._density_scan_speed_deviation, self._island_stack)
             
-    def get_scan_density_power(self, index_island: int) -> float:
-        return self.get_density_dynamic(self._density_scan_power_deviation, index_island)
+    def get_scan_density_power(self) -> float:
+        return self.get_density_dynamic(self._density_scan_power_deviation, self._island_stack)
     
-    def get_density_dynamic(self, deviation : DeviationType, index_island: int) -> float:
-        approx = self.get_density_factor(index_island)
+    def get_density_dynamic(self, deviation : DeviationType, island_stack : bpmodel.ContourStack) -> float:
+        approx = self.get_density_factor(island_stack)
         sub_deviation = 1.0 - approx
-        if sub_deviation <= deviation.step_percent: # areas almost the same, hatch won't be changed
+        if sub_deviation <= deviation[1]: # areas almost the same, hatch won't be changed
             return 1.0
         else:
-            result = int(sub_deviation / deviation.step_percent) * deviation.step_percent
-            if (result > deviation.limit_percent):
-                return deviation.limit_percent
-            else:
-                return result
+            if (approx < deviation[0]):
+                return deviation[0]
+            return approx
 
-    def get_density_factor(self, index_island: int) -> float:
-        assert(self._max_area > 0)
-        area = self._island_stacks_with_areas[index_island][1]
-        return area / self._max_area
+    def get_density_factor(self, island_stack : bpmodel.ContourStack) -> float:
+        max_area = self._max_area
+        assert(max_area > 0)
+        res_diag = contour.diagnostics(island_stack.points, island_stack.contours)
+        island_area = sum(res_diag.areas)
+        return island_area / max_area

@@ -1,6 +1,6 @@
 from __future__ import annotations
 import logging, math, numpy as np, os, typing
-from bpsdkbase12 import toolpath
+from bpsdkbase12 import toolpath, contour, render
 from bpsdk12 import bpfilling, bpmodel, bpslicing
 from . import exporting, logger, fbio, filling, parameters as p, taskerror, types
 from . import density_manager
@@ -83,6 +83,14 @@ class RegionManager:
         # Slice processing always deals with a single slice
         # So collapse the whole stack to a single slice
         return bpfilling.collapse_stack(vs, [0] * len(vs.slices)).vector_stack
+    
+    def split_cs_per_island(self, cs: bpmodel.ContourStack) -> bpmodel.ContourStackCollection:
+
+        outer_contours, contour_numbering = bpslicing.enclosing_outer_contours(cs, cs, tolerance=RD_TOLERANCE)
+        outer_contours[outer_contours == np.uint64(-1)] = np.uint64(0)
+        cs = cs.set_attributes(outer_contours)
+        cs_meta = cs.set_metadata_item('island_index', contour_numbering)
+        return bpslicing.split_by_attribute(cs_meta, reduce_metadata=True).contour_stacks
 
 
 # Compute region orders on a vector stack
@@ -162,8 +170,8 @@ def set_metadata(
     vector_type: p.LmVectorTypeOrderType,
     region_indices: np.ndarray,
     region_orders: np.ndarray,
-    density_manager: density_manager.DensityManager,
     pctx: types.ProcessingContext,
+    dm: density_manager.DensityManager = density_manager.DensityManager(0.0)
 ) -> bpmodel.VectorStack:
 
     # Create a metadata instance for each region
@@ -186,20 +194,18 @@ def set_metadata(
     vector_type_order = pctx.vector_type_lookup[vector_type]
     vs = vs.set_metadata_item('vector_type_order', [vector_type_order] * num_regions)
 
-    # density_manager.get_scan_speed_value(region_id)
-    # density_manager.get_scan_diameter_value(region_id)
-    # density_manager.get_scan_power_value(region_id)
-    new_scan_speed = [scanning.scan_speed] * num_regions
-    new_scan_power = [scanning.scan_power] * num_regions
-    new_scan_diameter = [scanning.scan_diameter] * num_regions
-    # for i in range(len(region_areas)):
-    #     new_scan_speed[i] = region_areas[i] * 0.1 * scanning.scan_speed
-    #     new_scan_power[i] = region_areas[i] * 0.2 * scanning.scan_power
-    #     new_scan_diameter[i] = region_areas[i] * 0.3 * scanning.scan_diameter
+    scan_speed = [scanning.scan_speed] * num_regions
+    scan_power = [scanning.scan_power] * num_regions
+    scan_diameter = [scanning.scan_diameter] * num_regions
+    if dm._max_area > 0.0:
+        for i in range(len(region_indices)):
+            scan_speed[i] = dm.get_scan_density_speed() * scanning.scan_speed
+            scan_power[i] = dm.get_scan_density_power() * scanning.scan_power
+            scan_diameter[i] = dm.get_scan_density_diameter() * scanning.scan_diameter
 
-    vs = vs.set_metadata_item('scan_speed', new_scan_speed)
-    vs = vs.set_metadata_item('scan_diameter', new_scan_power)
-    vs = vs.set_metadata_item('scan_power', new_scan_diameter)
+    vs = vs.set_metadata_item('scan_speed', scan_speed)
+    vs = vs.set_metadata_item('scan_diameter', scan_diameter)
+    vs = vs.set_metadata_item('scan_power', scan_power)
 
     return vs.set_attributes(attributes)
 
@@ -347,9 +353,6 @@ def process_slice_part_skin(
     part_info = slice_part.part_info
     strategy = pctx.part_strategy(part_info.entity)
 
-    # Expand regions into their own slice stack
-    skin_stack = rm.split_cs(skin)
-
     # Select parameters and metadata
     if filling_entity is p.LmFillingEntity.DOWNSKIN:
         p_filling = strategy.filling_downskin()
@@ -366,29 +369,65 @@ def process_slice_part_skin(
     else:
         raise ValueError(filling_entity)
 
-    # Process the skin regions independently
-    vs = filling.fill(skin_stack, slice_index, pctx, p_filling)
-    if len(vs.blocks) <= 0:
-        return
+    if strategy.adaptive_hatching_enabled:
+        # Extract stack per island
+        island_stacks_collection = rm.split_cs_per_island(skin)
+        for i in range(island_stacks_collection.number_of_contour_stacks):
+            # get island contour stack
+            sub_stack = island_stacks_collection.get_contour_stack(i)
+            dm = density_manager.DensityManager(part_info.max_area, sub_stack, density_hatch_deviation = (0.2, 0.1),
+                                            density_scan_diameter_deviation=(1.0, 0.1),
+                                            density_scan_power_deviation=(0.25, 0.1),
+                                            density_scan_speed_deviation=(0.25, 0.1))
 
-    p_scanning = strategy.scanning_map()[scanning_entity]
-    areas=np.empty(len(rm.region_indices))
-    areas.fill(1)
-    # Assign metadata
-    vs = set_metadata(vs,
-        flags=flags,
-        part_info=part_info,
-        scanning=p_scanning,
-        vector_type=vector_type,
-        region_indices=rm.region_indices,
-        region_orders=rm.region_orders,
-        density_manager=density_manager.DensityManager(),
-        pctx=pctx)
-    vs = rm.collapse_vs(vs)
-    assert len(vs.slices) == 1
+            # recalculate region info
+            rm = RegionManager(slice_index, part_info, sub_stack, pctx)
+            sub_stack = rm.split_cs(sub_stack)
+            # get hatch density
+            work_hatch_density = dm.get_hatch_density()
+            # Process the skin regions independently
+            vs = filling.fill(sub_stack, slice_index, pctx, p_filling, work_hatch_density)
+            if len(vs.blocks) <= 0:
+                return
 
-    output.append(vs)
+            p_scanning = strategy.scanning_map()[scanning_entity]
+            # Assign metadata
+            vs = set_metadata(vs,
+                flags=flags,
+                part_info=part_info,
+                scanning=p_scanning,
+                vector_type=vector_type,
+                region_indices=rm.region_indices,
+                region_orders=rm.region_orders,
+                pctx=pctx, dm=dm)
+            vs = rm.collapse_vs(vs)
+            assert len(vs.slices) == 1
 
+            output.append(vs)
+    else:
+        # Expand regions into their own slice stack
+        skin_stack = rm.split_cs(skin)
+         # Process the skin regions independently
+        vs = filling.fill(skin_stack, slice_index, pctx, p_filling, 1.0)
+        if len(vs.blocks) <= 0:
+            return
+
+        p_scanning = strategy.scanning_map()[scanning_entity]
+        areas=np.empty(len(rm.region_indices))
+        areas.fill(1)
+        # Assign metadata
+        vs = set_metadata(vs,
+            flags=flags,
+            part_info=part_info,
+            scanning=p_scanning,
+            vector_type=vector_type,
+            region_indices=rm.region_indices,
+            region_orders=rm.region_orders,
+            pctx=pctx)
+        vs = rm.collapse_vs(vs)
+        assert len(vs.slices) == 1
+
+        output.append(vs)
 
 def process_slice_part(
     output: typing.List[bpmodel.VectorStack],
@@ -439,7 +478,6 @@ def process_slice_nss(
         vector_type=p.LmVectorTypeOrderType.NON_SOLID_SUPPORT,
         region_indices=np.array([region_index], dtype=np.int32),
         region_orders=region_orders,
-        density_manager=density_manager.DensityManager(),
         pctx=pctx)
 
     output.append(vs)
@@ -477,7 +515,6 @@ def process_slice_ss(
                 vector_type=p.LmVectorTypeOrderType.SOLID_SUPPORT_BORDER,
                 region_indices=np.array([region_index], dtype=np.int32),
                 region_orders=region_orders,
-                density_manager=density_manager.DensityManager(),
                 pctx=pctx)
 
             output.append(border_vectors)
@@ -507,7 +544,6 @@ def process_slice_ss(
                 vector_type=p.LmVectorTypeOrderType.SOLID_SUPPORT_HATCHING,
                 region_indices=np.array([region_index], dtype=np.int32),
                 region_orders=region_orders,
-                density_manager=density_manager.DensityManager(),
                 pctx=pctx)
 
             output.append(vectors)

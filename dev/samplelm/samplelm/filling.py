@@ -14,12 +14,12 @@ def _calculate_hatch_shift(distance: float, enabled: bool, slice_index: int) -> 
     return distance * 0.75
 
 
-def hatch(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling) -> bpmodel.VectorStack:
+def hatch(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling, density: float) -> bpmodel.VectorStack:
     shift = _calculate_hatch_shift(p_filling.hatchFill_hatchDistance, p_filling.hatchFill_shift_enabled, slice_index)
     angle = _calculate_hatch_angle(p_filling.hatchFill_angle, p_filling.hatchFill_incrementAngle, slice_index)
     result = bpfilling.fill_hatch(
         slices,
-        hatch_distance=p_filling.hatchFill_hatchDistance,
+        hatch_distance=p_filling.hatchFill_hatchDistance * density,
         cross_hatches=False,
         zig_zag=p_filling.hatchFill_sorting is not p.LmNoPatternHatchSorting.ZIG_ZIG,
         hatch_angle=angle,
@@ -31,12 +31,12 @@ def hatch(slices: bpmodel.ContourStack, slice_index: int, pctx: types.Processing
     return result.vector_stack
 
 
-def cross(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling) -> bpmodel.VectorStack:
+def cross(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling, density: float) -> bpmodel.VectorStack:
     shift = _calculate_hatch_shift(p_filling.crossFill_hatchDistance, p_filling.crossFill_shift_enabled, slice_index)
     angle = _calculate_hatch_angle(p_filling.crossFill_angle, p_filling.crossFill_incrementAngle, slice_index)
     result = bpfilling.fill_hatch(
         slices,
-        hatch_distance=p_filling.crossFill_hatchDistance,
+        hatch_distance=p_filling.crossFill_hatchDistance * density,
         cross_hatches=True,
         zig_zag=p_filling.crossFill_sorting is not p.LmNoPatternHatchSorting.ZIG_ZIG,
         hatch_angle=angle,
@@ -122,12 +122,12 @@ def chess(slices: bpmodel.ContourStack, slice_index: int, pctx: types.Processing
 
 
 @logger.track
-def fill(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling) -> bpmodel.VectorStack:
+def fill(slices: bpmodel.ContourStack, slice_index: int, pctx: types.ProcessingContext, p_filling: p.LmFilling, density: float) -> bpmodel.VectorStack:
     if p_filling.fill_pattern is p.LmFillPattern.NO_PATTERN:
         if p_filling.fill_pattern_noPattern is p.LmFillPatternNoPattern.CROSS:
-            return cross(slices, slice_index, pctx, p_filling)
+            return cross(slices, slice_index, pctx, p_filling, density)
         elif p_filling.fill_pattern_noPattern is p.LmFillPatternNoPattern.HATCH:
-            return hatch(slices, slice_index, pctx, p_filling)
+            return hatch(slices, slice_index, pctx, p_filling, density)
         else:
             raise NotImplementedError(f"Unimplemented no_pattern={p_filling.fill_pattern_noPattern}")
     elif p_filling.fill_pattern is p.LmFillPattern.STRIPE:
